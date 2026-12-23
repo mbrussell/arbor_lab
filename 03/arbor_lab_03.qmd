@@ -1,0 +1,64 @@
+---
+title: "Arbor Lab 03: Allometric equations and carbon in standing dead trees"
+author: "Matt Russell"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r}
+# Install packages to use
+
+library(tidyverse)
+
+
+# Set working directory
+
+my_wd <- "my/directory/path"
+```
+
+```{r}
+# An example data set, using  the dead tree from Westfall et al. 2023 (Example 3)
+# Found on pages 15-50
+
+# Example tan oak tree: same size but five different decay classes.   
+
+tree <- tribble(
+  ~EXAMPLE, ~DIVISION, ~PROVINCE, ~STDORGCD, ~SPCD, ~DIA, ~HT, ~ACTUALHT, ~CR, ~CULL, ~DECAYCD, ~STATUSCD,
+         1,     "240",    "M242",        NA,   631, 11.3,  28,        21,  NA,    10,        1,         2, # tan oak (standing dead tree). Decay class 1
+         2,     "240",    "M242",        NA,   631, 11.3,  28,        21,  NA,    10,        2,         2, # tan oak (standing dead tree). Decay class 2. (Westfall et al. example) 
+         3,     "240",    "M242",        NA,   631, 11.3,  28,        21,  NA,    10,        3,         2, # tan oak (standing dead tree). Decay class 3
+         4,     "240",    "M242",        NA,   631, 11.3,  28,        21,  NA,    10,        4,         2, # tan oak (standing dead tree). Decay class 4. 
+         5,     "240",    "M242",        NA,   631, 11.3,  28,        21,  NA,    10,        5,         2  # tan oak (standing dead tree). Decay class 5. 
+)
+```
+
+```{r}
+# Run the NSVB equation on the tree data
+run_nsvb <- paste0(my_wd, "/code/nsvb.Rmd")
+
+source(knitr::purl(run_nsvb, quiet = T))
+```
+
+
+
+```{r}
+# Print the data
+print(tree)
+
+# Plot biomass and carbon estimates for the five decay classes of the tan oak tree
+
+p_bio <- tree |> 
+  ggplot(aes(x = factor(DECAYCD), y = AGB_pred_red)) +
+  geom_bar(stat = "identity") +
+  labs(x = "Decay class",
+       y = "Standing dead tree biomass (lbs)")
+p_bio
+
+p_c <- tree |> 
+  ggplot(aes(x = factor(DECAYCD), y = C)) +
+  geom_bar(stat = "identity") +
+  labs(x = "Decay class",
+       y = "Standing dead tree carbon (lbs)")
+p_c
+```
+
